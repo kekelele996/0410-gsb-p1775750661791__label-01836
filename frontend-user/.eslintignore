@@ -1,0 +1,30 @@
+# 构建输出目录
+dist/
+build/
+output/
+
+# 依赖目录
+node_modules/
+
+# 环境文件
+.env
+.env.local
+.env.*.local
+
+# 静态资源
+public/
+assets/
+images/
+fonts/
+
+# Docker
+Dockerfile
+docker-compose.yml
+
+# nginx
+nginx.conf
+
+# lock文件
+package-lock.json
+yarn.lock
+pnpm-lock.yaml

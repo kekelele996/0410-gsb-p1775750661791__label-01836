@@ -273,8 +273,12 @@ export class ImageImporter {
     if (!this.container) return;
 
     // 关闭按钮
-    this.container.querySelector('#importer-close-btn')?.addEventListener('click', () => this.close());
-    this.container.querySelector('#importer-cancel-btn')?.addEventListener('click', () => this.close());
+    this.container
+      .querySelector('#importer-close-btn')
+      ?.addEventListener('click', () => this.close());
+    this.container
+      .querySelector('#importer-cancel-btn')
+      ?.addEventListener('click', () => this.close());
 
     // 选择图片按钮
     this.container.querySelector('#importer-select-btn')?.addEventListener('click', () => {
@@ -350,7 +354,7 @@ export class ImageImporter {
       e.preventDefault();
       e.stopPropagation();
       this.resetDropZoneStyle();
-      
+
       const items = e.dataTransfer?.items;
       const files = e.dataTransfer?.files;
 
@@ -465,12 +469,19 @@ export class ImageImporter {
   }
 
   private isImageFile(file: File): boolean {
-    const imageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp', 'image/svg+xml'];
+    const imageTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/gif',
+      'image/webp',
+      'image/bmp',
+      'image/svg+xml',
+    ];
     return imageTypes.includes(file.type) || /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(file.name);
   }
 
   private async handleImageFiles(files: FileList): Promise<void> {
-    const imageFiles = Array.from(files).filter(f => this.isImageFile(f));
+    const imageFiles = Array.from(files).filter((f) => this.isImageFile(f));
     if (imageFiles.length === 0) {
       this.toast.show('请选择有效的图片文件', 'warning');
       return;
@@ -480,10 +491,8 @@ export class ImageImporter {
 
   private async processImageFiles(files: File[]): Promise<void> {
     this.toast.show(`正在处理 ${files.length} 张图片...`, 'info');
-    
-    const results = await Promise.all(
-      files.map(file => this.readFileAsDataURL(file))
-    );
+
+    const results = await Promise.all(files.map((file) => this.readFileAsDataURL(file)));
 
     const validImages = results.filter((r): r is string => r !== null);
     this.importedImages.push(...validImages);
@@ -503,7 +512,7 @@ export class ImageImporter {
   private async handleDocumentFile(file: File): Promise<void> {
     const ext = file.name.split('.').pop()?.toLowerCase();
     const fileSizeMB = file.size / (1024 * 1024);
-    
+
     // 文件大小警告
     if (fileSizeMB > 50) {
       this.toast.show(`文件过大(${fileSizeMB.toFixed(1)}MB)，可能导致浏览器卡顿`, 'warning', 4000);
@@ -609,7 +618,7 @@ export class ImageImporter {
         // 渲染页面到canvas
         await page.render({
           canvasContext: context,
-          viewport: viewport
+          viewport: viewport,
         }).promise;
 
         // 转换为dataURL
@@ -617,7 +626,7 @@ export class ImageImporter {
         images.push(dataUrl);
 
         // 大文件显示进度
-        if (numPages > 10 && (i % 10 === 0)) {
+        if (numPages > 10 && i % 10 === 0) {
           this.toast.show(`已处理 ${i}/${numPages} 页...`, 'info', 1500);
         }
       }
@@ -636,12 +645,12 @@ export class ImageImporter {
   private getMimeType(fileName: string): string {
     const ext = fileName.split('.').pop()?.toLowerCase();
     const mimeTypes: Record<string, string> = {
-      'jpg': 'image/jpeg',
-      'jpeg': 'image/jpeg',
-      'png': 'image/png',
-      'gif': 'image/gif',
-      'webp': 'image/webp',
-      'bmp': 'image/bmp'
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      gif: 'image/gif',
+      webp: 'image/webp',
+      bmp: 'image/bmp',
     };
     return mimeTypes[ext || ''] || 'image/png';
   }
@@ -665,7 +674,7 @@ export class ImageImporter {
     try {
       const zip = await JSZip.loadAsync(file);
       const images = await this.extractImagesFromOfficeZip(zip, 'word/media/');
-      
+
       if (images.length > 0) {
         this.importedImages.push(...images);
         this.updatePreview();
@@ -689,7 +698,7 @@ export class ImageImporter {
     try {
       const zip = await JSZip.loadAsync(file);
       const images = await this.extractImagesFromOfficeZip(zip, 'ppt/media/');
-      
+
       if (images.length > 0) {
         this.importedImages.push(...images);
         this.updatePreview();
@@ -708,9 +717,11 @@ export class ImageImporter {
     const imageEntries: JSZip.JSZipObject[] = [];
 
     zip.forEach((relativePath: string, zipEntry: JSZip.JSZipObject) => {
-      if (!zipEntry.dir && 
-          relativePath.startsWith(mediaPath) && 
-          /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(relativePath)) {
+      if (
+        !zipEntry.dir &&
+        relativePath.startsWith(mediaPath) &&
+        /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(relativePath)
+      ) {
         imageEntries.push(zipEntry);
       }
     });
@@ -727,15 +738,17 @@ export class ImageImporter {
   private updatePreview(): void {
     const section = this.container?.querySelector('#importer-preview-section') as HTMLElement;
     const countEl = this.container?.querySelector('#importer-count');
-    
+
     if (!section || !this.previewGrid || !countEl) return;
 
     const count = this.importedImages.length;
     countEl.textContent = String(count);
-    
+
     if (count > 0) {
       section.style.display = 'block';
-      this.previewGrid.innerHTML = this.importedImages.map((img, idx) => `
+      this.previewGrid.innerHTML = this.importedImages
+        .map(
+          (img, idx) => `
         <div class="preview-item" data-index="${idx}" style="
           position: relative;
           aspect-ratio: 1;
@@ -764,10 +777,12 @@ export class ImageImporter {
             transition: opacity 0.2s ease;
           ">×</button>
         </div>
-      `).join('');
+      `
+        )
+        .join('');
 
       // 绑定删除事件
-      this.previewGrid.querySelectorAll('.preview-item').forEach(item => {
+      this.previewGrid.querySelectorAll('.preview-item').forEach((item) => {
         item.addEventListener('mouseenter', () => {
           const btn = item.querySelector('.remove-btn') as HTMLElement;
           if (btn) btn.style.opacity = '1';
@@ -778,7 +793,7 @@ export class ImageImporter {
         });
       });
 
-      this.previewGrid.querySelectorAll('.remove-btn').forEach(btn => {
+      this.previewGrid.querySelectorAll('.remove-btn').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const idx = parseInt((btn as HTMLElement).dataset.index || '0');

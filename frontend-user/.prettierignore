@@ -1,0 +1,39 @@
+# 构建输出目录
+dist/
+build/
+output/
+
+# 依赖目录
+node_modules/
+
+# 包管理文件
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# 环境文件
+.env
+.env.local
+.env.*.local
+
+# 静态资源
+public/
+assets/
+images/
+fonts/
+*.svg
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.ico
+*.pdf
+
+# nginx配置文件
+nginx.conf
+
+# 证书文件
+*.pem
+*.key
+*.crt
+*.p12

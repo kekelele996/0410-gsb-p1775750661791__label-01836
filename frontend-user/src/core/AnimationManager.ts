@@ -59,7 +59,7 @@ export class AnimationManager {
       to,
       easing,
       onUpdate,
-      onComplete
+      onComplete,
     });
   }
 
@@ -88,7 +88,7 @@ export class AnimationManager {
       }
     });
 
-    completedAnimations.forEach(id => this.animations.delete(id));
+    completedAnimations.forEach((id) => this.animations.delete(id));
   }
 
   isAnimating(id: string): boolean {
