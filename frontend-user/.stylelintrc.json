@@ -1,0 +1,18 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "indentation": 2,
+    "string-quotes": "single",
+    "declaration-block-trailing-semicolon": "always",
+    "block-opening-brace-space-before": "always",
+    "block-closing-brace-newline-after": "always",
+    "declaration-colon-space-after": "always",
+    "declaration-colon-space-before": "never",
+    "length-zero-no-unit": true,
+    "color-hex-case": "lower",
+    "color-hex-length": "short",
+    "no-eol-whitespace": true,
+    "no-missing-end-of-source-newline": true
+  },
+  "ignoreFiles": ["node_modules/**", "dist/**", "build/**", "**/*.min.css", "coverage/**"]
+}

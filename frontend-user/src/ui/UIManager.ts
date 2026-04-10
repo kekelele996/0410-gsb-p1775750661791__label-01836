@@ -1,6 +1,6 @@
-import { ParticleSystem } from '../particles/ParticleSystem';
-import { HandTracker } from '../interaction/HandTracker';
-import { SceneManager } from '../core/SceneManager';
+import { type ParticleSystem } from '../particles/ParticleSystem';
+import { type HandTracker } from '../interaction/HandTracker';
+import { type SceneManager } from '../core/SceneManager';
 import { Toast } from './Toast';
 import { Logger } from '../utils/Logger';
 import { ImageImporter } from './ImageImporter';
@@ -13,11 +13,7 @@ export class UIManager {
   private logger = new Logger('UIManager');
   private imageImporter: ImageImporter;
 
-  constructor(
-    particleSystem: ParticleSystem,
-    handTracker: HandTracker,
-    sceneManager: SceneManager
-  ) {
+  constructor(particleSystem: ParticleSystem, handTracker: HandTracker, sceneManager: SceneManager) {
     this.particleSystem = particleSystem;
     this.handTracker = handTracker;
     this.sceneManager = sceneManager;
@@ -30,15 +26,15 @@ export class UIManager {
     this.createControlPanel();
     this.createFullscreenButton();
     this.createTitle();
-    
+
     // 初始化图片导入模块
     this.imageImporter.init();
     this.imageImporter.setOnImport((images) => {
       // 导入的图片直接创建粒子显示
-      images.forEach(img => this.particleSystem.addImage(img));
+      images.forEach((img) => this.particleSystem.addImage(img));
       this.toast.show(`已导入 ${images.length} 张图片，张开手后捏合可触发动效`, 'success');
     });
-    
+
     this.logger.info('UI初始化完成');
   }
 
@@ -264,16 +260,20 @@ export class UIManager {
     document.body.appendChild(panel);
   }
 
-  private createButton(text: string, iconSvg: string, theme: 'default' | 'christmas-red' | 'winter-blue' = 'default'): HTMLButtonElement {
+  private createButton(
+    text: string,
+    iconSvg: string,
+    theme: 'default' | 'christmas-red' | 'winter-blue' = 'default'
+  ): HTMLButtonElement {
     const btn = document.createElement('button');
     btn.className = 'ui-button';
-    
+
     const themes = {
-      'default': 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%)',
+      default: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%)',
       'christmas-red': 'linear-gradient(135deg, #8b1538 0%, #c41e3a 100%)',
-      'winter-blue': 'linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)'
+      'winter-blue': 'linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)',
     };
-    
+
     btn.style.background = themes[theme];
     btn.innerHTML = `
       <span style="display: flex; align-items: center; justify-content: center; width: 20px; height: 20px;">${iconSvg}</span>
