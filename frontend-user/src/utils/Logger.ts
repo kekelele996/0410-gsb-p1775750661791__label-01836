@@ -18,7 +18,7 @@ export class Logger {
       debug: 'color: #888',
       info: 'color: #4fc3f7',
       warn: 'color: #ffb74d',
-      error: 'color: #ef5350'
+      error: 'color: #ef5350',
     };
 
     console[level](`%c${prefix} ${message}`, styles[level], ...args);

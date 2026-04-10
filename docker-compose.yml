@@ -6,11 +6,11 @@ services:
       context: ./frontend-user
       dockerfile: Dockerfile
     ports:
-      - "8081:80"    # HTTP (自动跳转到 HTTPS)
-      - "8443:443"   # HTTPS (摄像头可用)
+      - '8081:80' # HTTP (自动跳转到 HTTPS)
+      - '8443:443' # HTTPS (摄像头可用)
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "-k", "https://localhost:443"]
+      test: ['CMD', 'curl', '-f', '-k', 'https://localhost:443']
       interval: 30s
       timeout: 10s
       retries: 3

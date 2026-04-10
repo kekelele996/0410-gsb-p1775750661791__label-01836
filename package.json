@@ -1,0 +1,15 @@
+{
+  "name": "project-root",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "format": "prettier --write \"**/*.{ts,tsx,js,cjs,mjs,json,css,md,html,yml,yaml}\" --cache",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,cjs,mjs,json,css,md,html,yml,yaml}\" --cache",
+    "format:frontend": "cd frontend-user && npm run format",
+    "lint:frontend": "cd frontend-user && npm run lint",
+    "build:frontend": "cd frontend-user && npm run build"
+  },
+  "devDependencies": {
+    "prettier": "^3.2.2"
+  }
+}

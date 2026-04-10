@@ -28,33 +28,34 @@ export class Toast {
   show(message: string, type: ToastType = 'info', duration: number = 3000): void {
     const id = `toast-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     const toast = document.createElement('div');
-    
-    const config: Record<ToastType, { bg: string; border: string; icon: string; iconBg: string }> = {
-      success: { 
-        bg: 'linear-gradient(135deg, rgba(22, 101, 52, 0.95) 0%, rgba(20, 83, 45, 0.95) 100%)',
-        border: 'rgba(34, 197, 94, 0.3)',
-        icon: '✓',
-        iconBg: 'rgba(34, 197, 94, 0.2)'
-      },
-      error: { 
-        bg: 'linear-gradient(135deg, rgba(127, 29, 29, 0.95) 0%, rgba(153, 27, 27, 0.95) 100%)',
-        border: 'rgba(239, 68, 68, 0.3)',
-        icon: '✕',
-        iconBg: 'rgba(239, 68, 68, 0.2)'
-      },
-      warning: { 
-        bg: 'linear-gradient(135deg, rgba(120, 53, 15, 0.95) 0%, rgba(146, 64, 14, 0.95) 100%)',
-        border: 'rgba(245, 158, 11, 0.3)',
-        icon: '⚠',
-        iconBg: 'rgba(245, 158, 11, 0.2)'
-      },
-      info: { 
-        bg: 'linear-gradient(135deg, rgba(30, 58, 138, 0.95) 0%, rgba(29, 78, 216, 0.95) 100%)',
-        border: 'rgba(59, 130, 246, 0.3)',
-        icon: 'ℹ',
-        iconBg: 'rgba(59, 130, 246, 0.2)'
-      }
-    };
+
+    const config: Record<ToastType, { bg: string; border: string; icon: string; iconBg: string }> =
+      {
+        success: {
+          bg: 'linear-gradient(135deg, rgba(22, 101, 52, 0.95) 0%, rgba(20, 83, 45, 0.95) 100%)',
+          border: 'rgba(34, 197, 94, 0.3)',
+          icon: '✓',
+          iconBg: 'rgba(34, 197, 94, 0.2)',
+        },
+        error: {
+          bg: 'linear-gradient(135deg, rgba(127, 29, 29, 0.95) 0%, rgba(153, 27, 27, 0.95) 100%)',
+          border: 'rgba(239, 68, 68, 0.3)',
+          icon: '✕',
+          iconBg: 'rgba(239, 68, 68, 0.2)',
+        },
+        warning: {
+          bg: 'linear-gradient(135deg, rgba(120, 53, 15, 0.95) 0%, rgba(146, 64, 14, 0.95) 100%)',
+          border: 'rgba(245, 158, 11, 0.3)',
+          icon: '⚠',
+          iconBg: 'rgba(245, 158, 11, 0.2)',
+        },
+        info: {
+          bg: 'linear-gradient(135deg, rgba(30, 58, 138, 0.95) 0%, rgba(29, 78, 216, 0.95) 100%)',
+          border: 'rgba(59, 130, 246, 0.3)',
+          icon: 'ℹ',
+          iconBg: 'rgba(59, 130, 246, 0.2)',
+        },
+      };
 
     const c = config[type];
 
@@ -108,7 +109,7 @@ export class Toast {
   }
 
   private remove(id: string): void {
-    const index = this.toasts.findIndex(t => t.id === id);
+    const index = this.toasts.findIndex((t) => t.id === id);
     if (index === -1) return;
 
     const toast = this.toasts[index];
