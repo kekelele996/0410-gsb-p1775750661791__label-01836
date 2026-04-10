@@ -25,23 +25,23 @@ export class HandTracker {
   private callbacks: GestureCallback[] = [];
   private isTracking = false;
   private lastGesture: GestureType = 'none';
-  
+
   // 防抖延迟降低到8ms，进一步提高响应速度
   private readonly DEBOUNCE_DELAY = 8;
   private lastGestureTime = 0;
-  
+
   private opennessHistory: number[] = [];
   private readonly SMOOTHING_SAMPLES = 1; // 减少平滑采样，提高响应速度
-  
+
   // 捏合检测优化
   private pinchHistory: boolean[] = [];
   private readonly PINCH_CONFIRM_FRAMES = 2; // 连续2帧确认捏合
 
   private hands: any = null;
   private camera: any = null;
-  
+
   private statusContainer!: HTMLDivElement;
-  
+
   // 延迟监控与自适应
   private frameStartTime = 0;
   private latencyHistory: number[] = [];
@@ -59,7 +59,7 @@ export class HandTracker {
     // 检查是否在安全上下文中（HTTPS 或 localhost）
     const isSecureContext = window.isSecureContext;
     const isLocalhost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-    
+
     if (!isSecureContext && !isLocalhost) {
       this.logger.warn('非安全上下文，摄像头不可用');
       this.startSimulationMode('http');
@@ -127,7 +127,7 @@ export class HandTracker {
       margin-top: -165px;
       pointer-events: none;
     `;
-    
+
     this.canvas = document.createElement('canvas');
     this.canvas.width = 220;
     this.canvas.height = 165;
@@ -237,13 +237,13 @@ export class HandTracker {
   private updateStatus(type: 'loading' | 'ready' | 'error' | 'active', text: string): void {
     const dot = document.getElementById('status-dot');
     const textEl = document.getElementById('status-text');
-    
+
     if (dot) {
       const colors = {
         loading: '#ffd700',
         ready: '#22c55e',
         error: '#ef4444',
-        active: '#22c55e'
+        active: '#22c55e',
       };
       dot.style.background = colors[type];
       dot.style.animation = type === 'loading' ? 'pulse 1.5s infinite' : 'none';
@@ -257,13 +257,13 @@ export class HandTracker {
     const typeEl = document.getElementById('gesture-type');
     const valueEl = document.getElementById('openness-value');
     const barEl = document.getElementById('openness-bar');
-    
+
     if (typeEl) {
       const names: Record<GestureType, string> = {
         fist: '✊ 握拳',
         open: '🖐️ 张开',
         pinch: '🤏 捏合',
-        none: '-- 等待'
+        none: '-- 等待',
       };
       typeEl.textContent = names[gesture];
     }
@@ -277,7 +277,9 @@ export class HandTracker {
 
   private async loadMediaPipe(): Promise<void> {
     await this.loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js');
-    await this.loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js');
+    await this.loadScript(
+      'https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js'
+    );
 
     const Hands = (window as any).Hands;
     const Camera = (window as any).Camera;
@@ -289,14 +291,14 @@ export class HandTracker {
     this.hands = new Hands({
       locateFile: (file: string) => {
         return `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`;
-      }
+      },
     });
 
     this.hands.setOptions({
-      maxNumHands: 1,  // 只追踪一只手，减少延迟
+      maxNumHands: 1, // 只追踪一只手，减少延迟
       modelComplexity: 0,
-      minDetectionConfidence: 0.6,  // 提高检测置信度
-      minTrackingConfidence: 0.6   // 提高追踪置信度
+      minDetectionConfidence: 0.6, // 提高检测置信度
+      minTrackingConfidence: 0.6, // 提高追踪置信度
     });
 
     this.hands.onResults((results: any) => this.onHandResults(results));
@@ -319,14 +321,14 @@ export class HandTracker {
 
   private async startCamera(): Promise<void> {
     this.updateStatus('loading', '正在启动摄像头...');
-    
+
     const stream = await navigator.mediaDevices.getUserMedia({
       video: {
-        width: { ideal: 320 },   // 降低分辨率减少延迟
+        width: { ideal: 320 }, // 降低分辨率减少延迟
         height: { ideal: 240 },
         frameRate: { ideal: 30 },
-        facingMode: 'user'
-      }
+        facingMode: 'user',
+      },
     });
 
     this.video.srcObject = stream;
@@ -338,17 +340,20 @@ export class HandTracker {
         if (this.hands && this.isTracking) {
           // 自适应帧跳过
           this.frameCounter++;
-          if (this.adaptiveFrameSkip > 0 && this.frameCounter % (this.adaptiveFrameSkip + 1) !== 0) {
+          if (
+            this.adaptiveFrameSkip > 0 &&
+            this.frameCounter % (this.adaptiveFrameSkip + 1) !== 0
+          ) {
             return;
           }
-          
+
           // 在实际发送前记录时间，确保延迟计算准确
           this.frameStartTime = performance.now();
           await this.hands.send({ image: this.video });
         }
       },
       width: 320,
-      height: 240
+      height: 240,
     });
 
     this.camera.start();
@@ -362,18 +367,19 @@ export class HandTracker {
     if (this.latencyHistory.length > this.LATENCY_SAMPLES) {
       this.latencyHistory.shift();
     }
-    this.averageLatency = this.latencyHistory.reduce((a, b) => a + b, 0) / this.latencyHistory.length;
-    
+    this.averageLatency =
+      this.latencyHistory.reduce((a, b) => a + b, 0) / this.latencyHistory.length;
+
     // 自适应延迟补偿
     this.adaptLatencyCompensation();
-    
+
     // 更新延迟显示
     const latencyEl = document.getElementById('latency-text');
     if (latencyEl) {
       latencyEl.textContent = `${Math.round(this.averageLatency)}ms`;
       latencyEl.style.color = this.averageLatency < this.MAX_LATENCY ? '#22c55e' : '#ef4444';
     }
-    
+
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
     if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
@@ -393,16 +399,16 @@ export class HandTracker {
     results.multiHandLandmarks.forEach((landmarks: HandLandmark[]) => {
       const openness = this.calculateOpenness(landmarks);
       const pinch = this.detectPinch(landmarks);
-      
+
       maxOpenness = Math.max(maxOpenness, openness);
       if (pinch) isPinching = true;
     });
 
     const smoothedOpenness = this.smoothOpenness(maxOpenness);
-    
+
     // 手势判定 - 优化阈值
     let gesture: GestureType;
-    
+
     if (isPinching) {
       gesture = 'pinch';
     } else if (smoothedOpenness < 0.3) {
@@ -423,7 +429,7 @@ export class HandTracker {
         openness: smoothedOpenness,
         isPinching,
         confidence: 0.9,
-        latency: this.averageLatency
+        latency: this.averageLatency,
       });
     }
   }
@@ -433,7 +439,7 @@ export class HandTracker {
     if (this.opennessHistory.length > this.SMOOTHING_SAMPLES) {
       this.opennessHistory.shift();
     }
-    
+
     let sum = 0;
     let weightSum = 0;
     this.opennessHistory.forEach((v, i) => {
@@ -441,7 +447,7 @@ export class HandTracker {
       sum += v * weight;
       weightSum += weight;
     });
-    
+
     return sum / weightSum;
   }
 
@@ -449,18 +455,35 @@ export class HandTracker {
     const scaleX = this.canvas.width;
     const scaleY = this.canvas.height;
 
-    multiHandLandmarks.forEach(landmarks => {
+    multiHandLandmarks.forEach((landmarks) => {
       // 绘制连接线
       this.ctx.strokeStyle = 'rgba(34, 197, 94, 0.7)';
       this.ctx.lineWidth = 2;
-      
+
       const connections = [
-        [0, 1], [1, 2], [2, 3], [3, 4],
-        [0, 5], [5, 6], [6, 7], [7, 8],
-        [0, 9], [9, 10], [10, 11], [11, 12],
-        [0, 13], [13, 14], [14, 15], [15, 16],
-        [0, 17], [17, 18], [18, 19], [19, 20],
-        [5, 9], [9, 13], [13, 17]
+        [0, 1],
+        [1, 2],
+        [2, 3],
+        [3, 4],
+        [0, 5],
+        [5, 6],
+        [6, 7],
+        [7, 8],
+        [0, 9],
+        [9, 10],
+        [10, 11],
+        [11, 12],
+        [0, 13],
+        [13, 14],
+        [14, 15],
+        [15, 16],
+        [0, 17],
+        [17, 18],
+        [18, 19],
+        [19, 20],
+        [5, 9],
+        [9, 13],
+        [13, 17],
       ];
 
       connections.forEach(([i, j]) => {
@@ -485,16 +508,16 @@ export class HandTracker {
   private calculateOpenness(landmarks: HandLandmark[]): number {
     // 方法：检测每根手指的弯曲程度（0=完全弯曲，1=完全伸直）
     // 通过比较指尖-PIP-MCP的角度来判断
-    
+
     const wrist = landmarks[0];
     const palmCenter = landmarks[9]; // 中指根部作为手掌中心参考
-    
+
     const fingerData = [
-      { tip: 4, dip: 3, pip: 2, mcp: 1 },   // 拇指
-      { tip: 8, dip: 7, pip: 6, mcp: 5 },   // 食指
+      { tip: 4, dip: 3, pip: 2, mcp: 1 }, // 拇指
+      { tip: 8, dip: 7, pip: 6, mcp: 5 }, // 食指
       { tip: 12, dip: 11, pip: 10, mcp: 9 }, // 中指
-      { tip: 16, dip: 15, pip: 14, mcp: 13 },// 无名指
-      { tip: 20, dip: 19, pip: 18, mcp: 17 } // 小指
+      { tip: 16, dip: 15, pip: 14, mcp: 13 }, // 无名指
+      { tip: 20, dip: 19, pip: 18, mcp: 17 }, // 小指
     ];
 
     let totalOpenness = 0;
@@ -510,42 +533,41 @@ export class HandTracker {
         const thumbTipToIndex = this.distance(tip, landmarks[5]);
         const thumbMcpToIndex = this.distance(mcp, landmarks[5]);
         const palmSize = this.distance(wrist, palmCenter);
-        
+
         // 拇指张开程度：基于拇指尖到食指根部的相对距离
-        const thumbOpenness = Math.min(1, Math.max(0, 
-          (thumbTipToIndex / palmSize - 0.3) / 0.7
-        ));
+        const thumbOpenness = Math.min(1, Math.max(0, (thumbTipToIndex / palmSize - 0.3) / 0.7));
         totalOpenness += thumbOpenness;
       } else {
         // 其他手指：使用指尖到手掌的距离 vs 指根到手掌的距离
         const tipToPalm = this.distance(tip, palmCenter);
         const mcpToPalm = this.distance(mcp, palmCenter);
         const pipToPalm = this.distance(pip, palmCenter);
-        
+
         // 计算手指伸直程度
         // 伸直时：tipToPalm > mcpToPalm
         // 弯曲时：tipToPalm < mcpToPalm（指尖靠近手掌）
         const fingerLength = this.distance(tip, mcp);
         const palmSize = this.distance(wrist, palmCenter);
-        
+
         // 检查指尖是否在PIP关节"前方"（伸直）还是"后方"（弯曲）
         // 使用向量点积判断
-        const mcpToTip = { 
-          x: tip.x - mcp.x, 
-          y: tip.y - mcp.y, 
-          z: tip.z - mcp.z 
+        const mcpToTip = {
+          x: tip.x - mcp.x,
+          y: tip.y - mcp.y,
+          z: tip.z - mcp.z,
         };
-        const mcpToPip = { 
-          x: pip.x - mcp.x, 
-          y: pip.y - mcp.y, 
-          z: pip.z - mcp.z 
+        const mcpToPip = {
+          x: pip.x - mcp.x,
+          y: pip.y - mcp.y,
+          z: pip.z - mcp.z,
         };
-        
+
         // 计算指尖相对于手指方向的投影长度
-        const dotProduct = mcpToTip.x * mcpToPip.x + mcpToTip.y * mcpToPip.y + mcpToTip.z * mcpToPip.z;
+        const dotProduct =
+          mcpToTip.x * mcpToPip.x + mcpToTip.y * mcpToPip.y + mcpToTip.z * mcpToPip.z;
         const mcpToPipLength = this.distance(pip, mcp);
         const projection = dotProduct / (mcpToPipLength * mcpToPipLength);
-        
+
         // projection > 2 表示手指完全伸直，projection < 1 表示弯曲
         const fingerOpenness = Math.min(1, Math.max(0, (projection - 0.8) / 1.5));
         totalOpenness += fingerOpenness;
@@ -559,61 +581,58 @@ export class HandTracker {
   }
 
   private distance(a: HandLandmark, b: HandLandmark): number {
-    return Math.sqrt(
-      Math.pow(a.x - b.x, 2) +
-      Math.pow(a.y - b.y, 2) +
-      Math.pow(a.z - b.z, 2)
-    );
+    return Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2) + Math.pow(a.z - b.z, 2));
   }
 
   private detectPinch(landmarks: HandLandmark[]): boolean {
     const thumbTip = landmarks[4];
     const indexTip = landmarks[8];
     const wrist = landmarks[0];
-    
+
     // 计算指尖距离
     const tipDistance = this.distance(thumbTip, indexTip);
-    
+
     // 计算手掌大小作为参考（手腕到中指根部的距离）
     const palmSize = this.distance(wrist, landmarks[9]);
-    
+
     // 相对距离阈值（相对于手掌大小）
     const relativeDistance = tipDistance / palmSize;
-    
+
     // 条件1：拇指和食指指尖靠近
     const tipsClose = relativeDistance < 0.3;
-    
+
     // 条件2：检查其他三根手指是否伸直（区分捏合和握拳的关键！）
     // 握拳时所有手指都弯曲，捏合时中指、无名指、小指应该伸直或半伸
     const middleTip = landmarks[12];
     const ringTip = landmarks[16];
     const pinkyTip = landmarks[20];
-    
+
     const middleMcp = landmarks[9];
     const ringMcp = landmarks[13];
     const pinkyMcp = landmarks[17];
-    
+
     // 检查中指、无名指、小指是否伸直（指尖到手腕距离 > 指根到手腕距离）
     const middleExtended = this.distance(middleTip, wrist) > this.distance(middleMcp, wrist) * 1.1;
     const ringExtended = this.distance(ringTip, wrist) > this.distance(ringMcp, wrist) * 1.1;
     const pinkyExtended = this.distance(pinkyTip, wrist) > this.distance(pinkyMcp, wrist) * 1.0;
-    
+
     // 至少2根其他手指伸直才算捏合（排除握拳）
-    const otherFingersExtended = (middleExtended ? 1 : 0) + (ringExtended ? 1 : 0) + (pinkyExtended ? 1 : 0);
+    const otherFingersExtended =
+      (middleExtended ? 1 : 0) + (ringExtended ? 1 : 0) + (pinkyExtended ? 1 : 0);
     const notFist = otherFingersExtended >= 2;
-    
+
     // 综合判断：指尖靠近 + 不是握拳状态
     const currentPinch = tipsClose && notFist;
-    
+
     // 使用历史记录平滑捏合检测，减少误触发
     this.pinchHistory.push(currentPinch);
     if (this.pinchHistory.length > this.PINCH_CONFIRM_FRAMES) {
       this.pinchHistory.shift();
     }
-    
+
     // 需要连续多帧都检测到捏合才确认
-    const confirmedPinch = this.pinchHistory.filter(p => p).length >= this.PINCH_CONFIRM_FRAMES;
-    
+    const confirmedPinch = this.pinchHistory.filter((p) => p).length >= this.PINCH_CONFIRM_FRAMES;
+
     return confirmedPinch;
   }
 
@@ -628,7 +647,9 @@ export class HandTracker {
       if (this.currentModelComplexity > 0) {
         this.updateModelComplexity(0);
       }
-      this.logger.warn(`延迟严重超标(${Math.round(this.averageLatency)}ms)，最大帧跳过+最低模型复杂度`);
+      this.logger.warn(
+        `延迟严重超标(${Math.round(this.averageLatency)}ms)，最大帧跳过+最低模型复杂度`
+      );
     } else if (this.averageLatency > this.MAX_LATENCY * 1.5) {
       // 延迟超标(>120ms)：跳过更多帧
       this.adaptiveFrameSkip = 2;
@@ -649,7 +670,7 @@ export class HandTracker {
     if (this.hands && this.currentModelComplexity !== complexity) {
       this.currentModelComplexity = complexity;
       this.hands.setOptions({
-        modelComplexity: complexity
+        modelComplexity: complexity,
       });
       this.logger.info(`模型复杂度调整为: ${complexity}`);
     }
@@ -657,41 +678,44 @@ export class HandTracker {
 
   private startSimulationMode(reason: 'http' | 'denied' | 'notfound' | 'error' = 'error'): void {
     this.logger.info('启动键盘模拟模式，原因: ' + reason);
-    
+
     // 隐藏整个视频卡片容器（视频卡片是 statusContainer 的第一个子元素）
     const videoCard = this.statusContainer?.firstElementChild as HTMLElement;
     if (videoCard) {
       videoCard.style.display = 'none';
     }
-    
+
     // 根据原因显示不同提示
-    const reasonMessages: Record<string, { icon: string; title: string; desc: string; tip?: string }> = {
+    const reasonMessages: Record<
+      string,
+      { icon: string; title: string; desc: string; tip?: string }
+    > = {
       http: {
         icon: '🔒',
         title: 'HTTP 环境限制',
         desc: '浏览器安全策略：HTTP 下无法访问摄像头',
-        tip: '解决方案：使用 HTTPS 或 localhost 访问'
+        tip: '解决方案：使用 HTTPS 或 localhost 访问',
       },
       denied: {
         icon: '🚫',
         title: '摄像头权限被拒绝',
         desc: '请在浏览器设置中允许摄像头访问',
-        tip: '点击地址栏左侧图标 → 允许摄像头'
+        tip: '点击地址栏左侧图标 → 允许摄像头',
       },
       notfound: {
         icon: '📷',
         title: '未检测到摄像头',
-        desc: '使用键盘控制，或连接摄像头后刷新'
+        desc: '使用键盘控制，或连接摄像头后刷新',
       },
       error: {
         icon: '📷',
         title: '未检测到摄像头',
-        desc: '使用键盘控制，或连接摄像头后刷新'
-      }
+        desc: '使用键盘控制，或连接摄像头后刷新',
+      },
     };
-    
+
     const msg = reasonMessages[reason];
-    
+
     // 更新状态容器为键盘模式
     const infoCard = document.getElementById('gesture-info-card');
     if (infoCard) {
@@ -790,7 +814,7 @@ export class HandTracker {
   }
 
   private emitGesture(type: GestureType, params: GestureParams): void {
-    this.callbacks.forEach(cb => cb(type, params));
+    this.callbacks.forEach((cb) => cb(type, params));
   }
 
   onGesture(callback: GestureCallback): void {

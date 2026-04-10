@@ -3,14 +3,14 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   server: {
     port: 3000,
-    host: true
+    host: true,
   },
   build: {
     target: 'esnext',
     minify: 'esbuild',
-    sourcemap: false
+    sourcemap: false,
   },
   optimizeDeps: {
-    include: ['three', 'pdfjs-dist']
-  }
+    include: ['three', 'pdfjs-dist'],
+  },
 });

@@ -40,11 +40,7 @@ export class App {
       this.setupHandGestures();
 
       // 初始化UI
-      this.uiManager = new UIManager(
-        this.particleSystem,
-        this.handTracker,
-        this.sceneManager
-      );
+      this.uiManager = new UIManager(this.particleSystem, this.handTracker, this.sceneManager);
       this.uiManager.init();
 
       // 开始渲染循环
@@ -59,11 +55,11 @@ export class App {
 
   private setupHandGestures(): void {
     let lastPinchTime = 0;
-    
+
     this.handTracker.onGesture((gesture, params) => {
       // 实时响应：直接传递张开度
       this.particleSystem.setOpenness(params.openness);
-      
+
       switch (gesture) {
         case 'fist':
           this.particleSystem.formTree(params.openness);

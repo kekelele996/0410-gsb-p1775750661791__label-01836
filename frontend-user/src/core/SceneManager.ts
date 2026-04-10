@@ -19,16 +19,16 @@ export class SceneManager {
     this.logger.info('初始化场景...');
 
     this.container = document.getElementById('canvas-container')!;
-    
+
     // 创建场景
     this.scene = new THREE.Scene();
-    
+
     // 创建渐变星空背景
     this.createGradientBackground();
-    
+
     // 添加星星
     this.createStars();
-    
+
     // 雾效果（深蓝色调）
     this.scene.fog = new THREE.Fog(0x0a1628, 25, 60);
 
@@ -42,7 +42,7 @@ export class SceneManager {
     let context = canvas.getContext('webgl2', {
       antialias: true,
       alpha: false,
-      powerPreference: 'high-performance'
+      powerPreference: 'high-performance',
     });
 
     // WebGL 2.0 降级方案
@@ -52,7 +52,7 @@ export class SceneManager {
       context = canvas.getContext('webgl', {
         antialias: true,
         alpha: false,
-        powerPreference: 'high-performance'
+        powerPreference: 'high-performance',
       }) as WebGL2RenderingContext;
       isWebGL2 = false;
     }
@@ -64,7 +64,7 @@ export class SceneManager {
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       context,
-      antialias: true
+      antialias: true,
     });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -121,7 +121,7 @@ export class SceneManager {
     const greenLight = new THREE.PointLight(0x33ff66, 0.5, 15);
     greenLight.position.set(4, 3, -4);
     this.scene.add(greenLight);
-    
+
     // 金色星星光
     const goldLight = new THREE.PointLight(0xffdd44, 0.4, 12);
     goldLight.position.set(0, 8, 0);
@@ -131,13 +131,13 @@ export class SceneManager {
   private addGroundGrid(): void {
     // 雪地地面 - 单一完整平面，无缝隙
     const groundGeometry = new THREE.CircleGeometry(30, 64);
-    
+
     const groundMaterial = new THREE.MeshStandardMaterial({
-      color: 0xf0f5ff,      // 略带蓝色的白雪
+      color: 0xf0f5ff, // 略带蓝色的白雪
       roughness: 0.95,
-      metalness: 0.05
+      metalness: 0.05,
     });
-    
+
     const ground = new THREE.Mesh(groundGeometry, groundMaterial);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -5;
@@ -153,18 +153,18 @@ export class SceneManager {
     canvas.width = 2;
     canvas.height = 512;
     const ctx = canvas.getContext('2d')!;
-    
+
     // 冬夜深蓝渐变
     const gradient = ctx.createLinearGradient(0, 0, 0, 512);
-    gradient.addColorStop(0, '#050510');      // 顶部深夜空
-    gradient.addColorStop(0.3, '#0a1525');    // 深蓝
-    gradient.addColorStop(0.5, '#0f2035');    // 冬夜蓝
-    gradient.addColorStop(0.7, '#152540');    // 略亮
-    gradient.addColorStop(1, '#1a3050');      // 底部地平线微光
-    
+    gradient.addColorStop(0, '#050510'); // 顶部深夜空
+    gradient.addColorStop(0.3, '#0a1525'); // 深蓝
+    gradient.addColorStop(0.5, '#0f2035'); // 冬夜蓝
+    gradient.addColorStop(0.7, '#152540'); // 略亮
+    gradient.addColorStop(1, '#1a3050'); // 底部地平线微光
+
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 2, 512);
-    
+
     const texture = new THREE.CanvasTexture(canvas);
     texture.magFilter = THREE.LinearFilter;
     this.scene.background = texture;
@@ -179,38 +179,38 @@ export class SceneManager {
     const starCount = 1200;
     const positions = new Float32Array(starCount * 3);
     const colors = new Float32Array(starCount * 3);
-    
+
     for (let i = 0; i < starCount; i++) {
       const radius = 35 + Math.random() * 35;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
-      
+
       positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = Math.abs(radius * Math.sin(phi) * Math.sin(theta) * 0.6) + 5;
       positions[i * 3 + 2] = radius * Math.cos(phi);
-      
+
       // 冬夜星星 - 白色/淡蓝
       const brightness = 0.7 + Math.random() * 0.3;
       colors[i * 3] = brightness;
       colors[i * 3 + 1] = brightness;
       colors[i * 3 + 2] = brightness + Math.random() * 0.1;
     }
-    
+
     starsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     starsGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    
+
     const starsMaterial = new THREE.PointsMaterial({
       size: 0.12,
       vertexColors: true,
       transparent: true,
       opacity: 0.9,
-      sizeAttenuation: true
+      sizeAttenuation: true,
     });
-    
+
     const stars = new THREE.Points(starsGeometry, starsMaterial);
     stars.name = 'stars';
     this.scene.add(stars);
-    
+
     // 飘雪效果
     this.createSnowfall();
   }
@@ -223,28 +223,28 @@ export class SceneManager {
     const snowCount = 800;
     const positions = new Float32Array(snowCount * 3);
     const velocities = new Float32Array(snowCount * 3);
-    
+
     for (let i = 0; i < snowCount; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 40;
       positions[i * 3 + 1] = Math.random() * 25 - 5;
       positions[i * 3 + 2] = (Math.random() - 0.5) * 40;
-      
+
       velocities[i * 3] = (Math.random() - 0.5) * 0.02;
       velocities[i * 3 + 1] = -0.02 - Math.random() * 0.03;
       velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.02;
     }
-    
+
     snowGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     snowGeometry.setAttribute('velocity', new THREE.BufferAttribute(velocities, 3));
-    
+
     const snowMaterial = new THREE.PointsMaterial({
       color: 0xffffff,
       size: 0.08,
       transparent: true,
       opacity: 0.8,
-      sizeAttenuation: true
+      sizeAttenuation: true,
     });
-    
+
     const snow = new THREE.Points(snowGeometry, snowMaterial);
     snow.name = 'snow';
     this.scene.add(snow);
@@ -256,25 +256,25 @@ export class SceneManager {
   private updateSnowfall(): void {
     const snow = this.scene.getObjectByName('snow') as THREE.Points;
     if (!snow) return;
-    
+
     const positions = snow.geometry.attributes.position as THREE.BufferAttribute;
     const velocities = snow.geometry.attributes.velocity as THREE.BufferAttribute;
-    
+
     for (let i = 0; i < positions.count; i++) {
       let x = positions.getX(i) + velocities.getX(i);
       let y = positions.getY(i) + velocities.getY(i);
       let z = positions.getZ(i) + velocities.getZ(i);
-      
+
       // 雪花落到地面后重置到顶部
       if (y < -5) {
         y = 20;
         x = (Math.random() - 0.5) * 40;
         z = (Math.random() - 0.5) * 40;
       }
-      
+
       positions.setXYZ(i, x, y, z);
     }
-    
+
     positions.needsUpdate = true;
   }
 
@@ -303,7 +303,7 @@ export class SceneManager {
 
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    
+
     // 响应式相机距离和FOV调整
     if (width < 480) {
       // 手机竖屏
@@ -326,7 +326,7 @@ export class SceneManager {
       this.cameraDistance = 10;
       this.camera.fov = 55;
     }
-    
+
     this.camera.updateProjectionMatrix();
     this.updateCameraPosition();
   };
@@ -364,7 +364,7 @@ export class SceneManager {
       this.isDragging = true;
       this.previousMousePosition = {
         x: event.touches[0].clientX,
-        y: event.touches[0].clientY
+        y: event.touches[0].clientY,
       };
     }
   };
@@ -381,7 +381,7 @@ export class SceneManager {
 
     this.previousMousePosition = {
       x: event.touches[0].clientX,
-      y: event.touches[0].clientY
+      y: event.touches[0].clientY,
     };
   };
 
@@ -390,9 +390,11 @@ export class SceneManager {
   };
 
   private updateCameraPosition(): void {
-    const x = Math.sin(this.cameraRotation.y) * Math.cos(this.cameraRotation.x) * this.cameraDistance;
+    const x =
+      Math.sin(this.cameraRotation.y) * Math.cos(this.cameraRotation.x) * this.cameraDistance;
     const y = Math.sin(this.cameraRotation.x) * this.cameraDistance + 2;
-    const z = Math.cos(this.cameraRotation.y) * Math.cos(this.cameraRotation.x) * this.cameraDistance;
+    const z =
+      Math.cos(this.cameraRotation.y) * Math.cos(this.cameraRotation.x) * this.cameraDistance;
 
     this.camera.position.set(x, y, z);
     this.camera.lookAt(0, 0, 0);
@@ -403,7 +405,7 @@ export class SceneManager {
     this.cameraRotation.x += (this.targetRotation.x - this.cameraRotation.x) * 0.1;
     this.cameraRotation.y += (this.targetRotation.y - this.cameraRotation.y) * 0.1;
     this.updateCameraPosition();
-    
+
     // 更新飘雪
     this.updateSnowfall();
 

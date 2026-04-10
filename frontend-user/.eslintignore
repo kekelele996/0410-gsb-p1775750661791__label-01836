@@ -1,0 +1,33 @@
+# ESLint 忽略检查的文件/目录
+
+# 依赖目录
+node_modules
+
+# 构建输出目录
+dist
+build
+
+# 配置文件（一般不需要检查配置）
+*.config.js
+*.config.cjs
+*.config.ts
+
+# 类型声明文件
+*.d.ts
+
+# 静态资源文件
+*.css
+*.scss
+*.less
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.woff
+*.woff2
+*.ttf
+*.eot
+
+# 文档文件
+*.md
