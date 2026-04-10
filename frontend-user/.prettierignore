@@ -1,0 +1,52 @@
+# Prettier 忽略格式化的文件/目录
+
+# 依赖目录
+node_modules
+
+# 构建输出目录
+dist
+build
+
+# 编译产物
+*.min.js
+*.min.css
+
+# 锁文件（保持自动生成的格式）
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# 静态资源文件
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.woff
+*.woff2
+*.ttf
+*.eot
+*.mp3
+*.mp4
+*.webm
+*.ogg
+*.wav
+*.mp3
+*.avi
+*.mov
+
+# Docker 文件
+Dockerfile
+docker-compose.yml
+*.dockerignore
+
+# Nginx 配置
+nginx.conf
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.test

@@ -11,7 +11,7 @@ export class ColorExtractor {
   static getDominantColor(image: HTMLImageElement): RGB {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
-    
+
     if (!ctx) {
       return { r: 255, g: 255, b: 255 };
     }
@@ -144,7 +144,7 @@ export class ColorExtractor {
     return {
       r: Math.round(r * 255),
       g: Math.round(g * 255),
-      b: Math.round(b * 255)
+      b: Math.round(b * 255),
     };
   }
 

@@ -24,26 +24,26 @@ export class ParticleSystem {
   private camera: THREE.PerspectiveCamera;
   private animationManager: AnimationManager;
   private logger = new Logger('ParticleSystem');
-  
+
   // 使用 InstancedMesh 进行实例化渲染
   private instancedGroups: InstancedParticleGroup[] = [];
   private imageParticles: ImageParticle[] = [];
   private particleFactory!: ParticleFactory;
   private treeFormation!: TreeFormation;
   private performanceMonitor!: PerformanceMonitor;
-  
+
   private formationProgress = 0;
   private targetFormation = 0;
   private isScattered = true;
-  
+
   private rotationX = 0;
   private rotationY = 0;
   private readonly ROTATION_SPEED_X = THREE.MathUtils.degToRad(3);
   private readonly ROTATION_SPEED_Y = THREE.MathUtils.degToRad(5);
-  
+
   /**
    * 粒子尺寸计算（3-8mm视觉大小）
-   * 
+   *
    * 计算公式：
    * - 相机距离: 12 单位
    * - FOV: 60°
@@ -52,27 +52,27 @@ export class ParticleSystem {
    * - 1mm 在屏幕上约 3.78px（96 DPI）
    * - 3mm = 11.3px ≈ 0.145 单位
    * - 8mm = 30.2px ≈ 0.387 单位
-   * 
+   *
    * 考虑几何体本身大小（约0.2-0.3单位），最终缩放系数：
    */
-  private readonly MIN_SCALE = 0.5;   // 3mm视觉大小
-  private readonly MAX_SCALE = 1.2;   // 8mm视觉大小
-  
+  private readonly MIN_SCALE = 0.5; // 3mm视觉大小
+  private readonly MAX_SCALE = 1.2; // 8mm视觉大小
+
   // 散开范围
   private readonly SCATTER_RANGE = 12;
   private readonly SCATTER_HEIGHT = 10;
-  
+
   // 每种粒子类型的数量，确保均匀分布
   private readonly PARTICLES_PER_TYPE = 80;
   private readonly TOTAL_PARTICLES = PARTICLE_TYPES.length * 80;
-  
+
   // 性能降级模式
   private isLowPerformanceMode = false;
   private particleRatio = 1.0;
-  
+
   // LOD 当前状态
   private currentLODLevel = 0;
-  
+
   private topLight!: THREE.PointLight;
   private topLightMesh!: THREE.Mesh;
   private topGlow!: THREE.Mesh;
@@ -94,40 +94,38 @@ export class ParticleSystem {
     this.particleFactory = new ParticleFactory();
     this.treeFormation = new TreeFormation();
     this.performanceMonitor = new PerformanceMonitor();
-    
+
     // 设置性能回调
     this.performanceMonitor.setCallbacks({
       onLowPerformance: () => this.enableLowPerformanceMode(),
-      onNormalPerformance: () => this.disableLowPerformanceMode()
+      onNormalPerformance: () => this.disableLowPerformanceMode(),
     });
 
     // 使用 InstancedMesh 创建粒子
     await this.createInstancedParticles();
     this.createTopLight();
 
-    this.logger.info(`粒子系统初始化完成，共 ${this.TOTAL_PARTICLES} 个粒子（${PARTICLE_TYPES.length} 个 InstancedMesh）`);
+    this.logger.info(
+      `粒子系统初始化完成，共 ${this.TOTAL_PARTICLES} 个粒子（${PARTICLE_TYPES.length} 个 InstancedMesh）`
+    );
   }
 
   private async createInstancedParticles(): Promise<void> {
     // 生成所有粒子的树形态位置索引，然后洗牌确保均匀混合
     const shuffledTreeIndices = this.generateShuffledIndices(this.TOTAL_PARTICLES);
-    
+
     let globalIndex = 0;
-    
+
     // 为每种粒子类型创建一个 InstancedMesh
     // 注：9个 InstancedMesh 比 504 个独立 Mesh 的 draw call 少很多
     PARTICLE_TYPES.forEach((type) => {
       const { geometry, material } = this.particleFactory.getInstancedData(type);
-      
-      const instancedMesh = new THREE.InstancedMesh(
-        geometry,
-        material,
-        this.PARTICLES_PER_TYPE
-      );
+
+      const instancedMesh = new THREE.InstancedMesh(geometry, material, this.PARTICLES_PER_TYPE);
       instancedMesh.castShadow = true;
       instancedMesh.receiveShadow = true;
       instancedMesh.frustumCulled = true;
-      
+
       const dummy = new THREE.Object3D();
       const originalPositions: THREE.Vector3[] = [];
       const treePositions: THREE.Vector3[] = [];
@@ -141,11 +139,11 @@ export class ParticleSystem {
           (Math.random() - 0.5) * this.SCATTER_HEIGHT + 2,
           (Math.random() - 0.5) * this.SCATTER_RANGE
         );
-        
+
         // 使用洗牌后的索引获取树形态位置，确保不同类型粒子均匀混合
         const shuffledIndex = shuffledTreeIndices[globalIndex];
         const treePos = this.treeFormation.getPosition(shuffledIndex, this.TOTAL_PARTICLES);
-        
+
         const scale = this.MIN_SCALE + Math.random() * (this.MAX_SCALE - this.MIN_SCALE);
         const rotSpeed = new THREE.Vector3(
           (Math.random() - 0.5) * 1.5,
@@ -186,7 +184,7 @@ export class ParticleSystem {
         treePositions,
         rotationSpeeds,
         scales,
-        rotations
+        rotations,
       });
     });
   }
@@ -196,7 +194,7 @@ export class ParticleSystem {
    */
   private generateShuffledIndices(count: number): number[] {
     const indices = Array.from({ length: count }, (_, i) => i);
-    
+
     // Fisher-Yates shuffle with seeded random for reproducibility
     for (let i = count - 1; i > 0; i--) {
       const seed = i * 12.9898 + 78.233;
@@ -204,7 +202,7 @@ export class ParticleSystem {
       const j = Math.floor(random * (i + 1));
       [indices[i], indices[j]] = [indices[j], indices[i]];
     }
-    
+
     return indices;
   }
 
@@ -220,7 +218,7 @@ export class ParticleSystem {
       emissive: 0xffd700,
       emissiveIntensity: 1,
       metalness: 0.3,
-      roughness: 0.2
+      roughness: 0.2,
     });
     this.topLightMesh = new THREE.Mesh(bulbGeometry, bulbMaterial);
     this.topLightMesh.position.set(0, 5, 0);
@@ -231,7 +229,7 @@ export class ParticleSystem {
     const glowMaterial = new THREE.MeshBasicMaterial({
       color: 0xffd700,
       transparent: true,
-      opacity: 0.25
+      opacity: 0.25,
     });
     this.topGlow = new THREE.Mesh(glowGeometry, glowMaterial);
     this.topGlow.position.set(0, 5, 0);
@@ -246,14 +244,16 @@ export class ParticleSystem {
 
   formTree(openness: number): void {
     this.setOpenness(openness);
-    
+
     if (!this.animationManager.isAnimating('formation')) {
       this.animationManager.animate(
         'formation',
         this.formationProgress,
         this.targetFormation,
         0.3, // 300ms
-        (value) => { this.formationProgress = value; },
+        (value) => {
+          this.formationProgress = value;
+        },
         AnimationManager.easeOut
       );
       this.triggerHaptic('medium');
@@ -262,14 +262,16 @@ export class ParticleSystem {
 
   scatter(openness: number): void {
     this.setOpenness(openness);
-    
+
     if (!this.animationManager.isAnimating('formation')) {
       this.animationManager.animate(
         'formation',
         this.formationProgress,
         this.targetFormation,
         0.3, // 300ms
-        (value) => { this.formationProgress = value; },
+        (value) => {
+          this.formationProgress = value;
+        },
         AnimationManager.easeOut
       );
       this.triggerHaptic('light');
@@ -283,38 +285,38 @@ export class ParticleSystem {
       this.logger.info('捏合：需要先张开手（粒子散开状态）');
       return;
     }
-    
+
     if (this.imageParticles.length === 0) {
       this.logger.info('捏合：请先导入图片');
       return;
     }
-    
+
     // 随机选择一个图片粒子，触发其独特的过渡动效
     const randomIndex = Math.floor(Math.random() * this.imageParticles.length);
     this.imageParticles[randomIndex].triggerCombinedEffects();
     this.triggerHaptic('heavy');
     this.logger.info('捏合：触发图片粒子动效');
   }
-  
+
   addImage(imageData: string): void {
     const imageParticle = new ImageParticle(this.scene, this.animationManager, this.camera);
-    
+
     // 散开位置 - 随机分布
     const scatteredPos = new THREE.Vector3(
       (Math.random() - 0.5) * this.SCATTER_RANGE,
       (Math.random() - 0.5) * this.SCATTER_HEIGHT + 2,
       (Math.random() - 0.5) * this.SCATTER_RANGE
     );
-    
+
     // 树形态位置 - 使用TreeFormation计算
     // 图片粒子的索引从普通粒子数量开始
     const imageIndex = this.TOTAL_PARTICLES + this.imageParticles.length;
     const totalWithImages = this.TOTAL_PARTICLES + this.imageParticles.length + 1;
     const treePos = this.treeFormation.getPosition(imageIndex, totalWithImages);
-    
+
     // 设置两个位置
     imageParticle.setPositions(scatteredPos, treePos);
-    
+
     // 立即同步当前手势状态
     imageParticle.setGestureState(
       this.formationProgress,
@@ -322,23 +324,23 @@ export class ParticleSystem {
       this.rotationX,
       this.rotationY
     );
-    
+
     // 加载图片
     imageParticle.loadImage(imageData);
-    
+
     // 添加到列表
     this.imageParticles.push(imageParticle);
     this.logger.info(`添加图片粒子，当前共 ${this.imageParticles.length} 个`);
   }
 
   removeAllImages(): void {
-    this.imageParticles.forEach(ip => ip.dispose());
+    this.imageParticles.forEach((ip) => ip.dispose());
     this.imageParticles = [];
     this.logger.info('已清除所有图片粒子');
   }
 
   reset(): void {
-    this.instancedGroups.forEach(group => {
+    this.instancedGroups.forEach((group) => {
       for (let i = 0; i < group.maxCount; i++) {
         group.originalPositions[i].set(
           (Math.random() - 0.5) * this.SCATTER_RANGE,
@@ -362,42 +364,37 @@ export class ParticleSystem {
 
   update(delta: number): void {
     this.performanceMonitor.begin();
-    
+
     this.updateTopLight(delta);
     this.updateInstancedParticles(delta);
-    
+
     // 更新图片粒子，传递完整的手势状态（和普通粒子一致）
-    this.imageParticles.forEach(ip => {
-      ip.setGestureState(
-        this.formationProgress,
-        this.isScattered,
-        this.rotationX,
-        this.rotationY
-      );
+    this.imageParticles.forEach((ip) => {
+      ip.setGestureState(this.formationProgress, this.isScattered, this.rotationX, this.rotationY);
       ip.update(delta);
     });
-    
+
     this.updateLOD();
-    
+
     this.performanceMonitor.end();
   }
 
   private updateTopLight(delta: number): void {
     this.lightTime += delta;
     const period = 1.5;
-    const phase = (Math.sin(this.lightTime * Math.PI * 2 / period) + 1) / 2;
-    
+    const phase = (Math.sin((this.lightTime * Math.PI * 2) / period) + 1) / 2;
+
     const intensity = 1.2 + phase * 0.8;
     this.topLight.intensity = intensity * this.formationProgress;
-    
+
     const material = this.topLightMesh.material as THREE.MeshStandardMaterial;
     material.emissiveIntensity = 0.5 + phase * 0.5;
-    
+
     const visible = this.formationProgress > 0.5;
     this.topLightMesh.visible = visible;
     this.topLight.visible = visible;
     this.topGlow.visible = visible;
-    
+
     if (visible) {
       this.topGlow.scale.setScalar(1 + phase * 0.3);
     }
@@ -411,9 +408,9 @@ export class ParticleSystem {
 
     const tempPos = new THREE.Vector3();
 
-    this.instancedGroups.forEach(group => {
+    this.instancedGroups.forEach((group) => {
       const activeCount = group.mesh.count;
-      
+
       for (let i = 0; i < activeCount; i++) {
         const original = group.originalPositions[i];
         const tree = group.treePositions[i];
@@ -430,19 +427,19 @@ export class ParticleSystem {
         }
 
         group.dummy.position.copy(tempPos);
-        
+
         rotation.x += rotSpeed.x * delta * (1 - this.formationProgress * 0.3);
         rotation.y += rotSpeed.y * delta * (1 - this.formationProgress * 0.3);
         rotation.z += rotSpeed.z * delta * (1 - this.formationProgress * 0.3);
         group.dummy.rotation.copy(rotation);
-        
+
         const targetScale = scale * (0.95 + this.formationProgress * 0.1);
         group.dummy.scale.setScalar(targetScale);
-        
+
         group.dummy.updateMatrix();
         group.mesh.setMatrixAt(i, group.dummy.matrix);
       }
-      
+
       group.mesh.instanceMatrix.needsUpdate = true;
     });
   }
@@ -466,11 +463,11 @@ export class ParticleSystem {
     // 只在LOD级别变化时更新
     if (newLODLevel !== this.currentLODLevel) {
       this.currentLODLevel = newLODLevel;
-      
+
       const ratios = [1.0, 0.75, 0.5];
       const ratio = ratios[newLODLevel] * this.particleRatio;
 
-      this.instancedGroups.forEach(group => {
+      this.instancedGroups.forEach((group) => {
         group.mesh.count = Math.floor(group.maxCount * ratio);
       });
     }
@@ -481,13 +478,13 @@ export class ParticleSystem {
    */
   private triggerHaptic(intensity: 'light' | 'medium' | 'heavy'): void {
     if (!('vibrate' in navigator)) return;
-    
+
     const patterns: Record<string, number | number[]> = {
       light: 20,
       medium: 50,
-      heavy: [50, 30, 100]
+      heavy: [50, 30, 100],
     };
-    
+
     try {
       navigator.vibrate(patterns[intensity]);
     } catch {
@@ -505,27 +502,27 @@ export class ParticleSystem {
 
   private enableLowPerformanceMode(): void {
     if (this.isLowPerformanceMode) return;
-    
+
     this.isLowPerformanceMode = true;
     this.particleRatio = 0.5;
-    
-    this.instancedGroups.forEach(group => {
+
+    this.instancedGroups.forEach((group) => {
       group.mesh.count = Math.floor(group.maxCount * this.particleRatio);
     });
-    
+
     this.logger.warn('启用低性能模式，粒子数量减少50%');
   }
 
   private disableLowPerformanceMode(): void {
     if (!this.isLowPerformanceMode) return;
-    
+
     this.isLowPerformanceMode = false;
     this.particleRatio = 1.0;
-    
-    this.instancedGroups.forEach(group => {
+
+    this.instancedGroups.forEach((group) => {
       group.mesh.count = group.maxCount;
     });
-    
+
     this.logger.info('恢复正常性能模式');
   }
 }
