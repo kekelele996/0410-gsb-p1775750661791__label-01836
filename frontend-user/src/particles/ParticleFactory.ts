@@ -1,19 +1,17 @@
 import * as THREE from 'three';
 
-export type ParticleType = 
-  | 'sphere' 
-  | 'gift' 
-  | 'stocking' 
-  | 'bell' 
-  | 'tie' 
-  | 'triangle' 
-  | 'cube' 
-  | 'tree' 
-  | 'santa';
+export type ParticleType = 'sphere' | 'gift' | 'stocking' | 'bell' | 'tie' | 'triangle' | 'cube' | 'tree' | 'santa';
 
 export const PARTICLE_TYPES: ParticleType[] = [
-  'sphere', 'gift', 'stocking', 'bell', 'tie',
-  'triangle', 'cube', 'tree', 'santa'
+  'sphere',
+  'gift',
+  'stocking',
+  'bell',
+  'tie',
+  'triangle',
+  'cube',
+  'tree',
+  'santa',
 ];
 
 interface InstancedData {
@@ -89,7 +87,7 @@ export class ParticleFactory {
       bevelEnabled: true,
       bevelThickness: 0.015,
       bevelSize: 0.015,
-      bevelSegments: 1
+      bevelSegments: 1,
     };
 
     return new THREE.ExtrudeGeometry(shape, extrudeSettings);
@@ -116,7 +114,7 @@ export class ParticleFactory {
     const extrudeSettings = {
       steps: 1,
       depth: 0.025,
-      bevelEnabled: false
+      bevelEnabled: false,
     };
 
     return new THREE.ExtrudeGeometry(shape, extrudeSettings);
@@ -146,15 +144,18 @@ export class ParticleFactory {
       triangle: { color: 0x22c55e, metalness: 0.5, roughness: 0.5 },
       cube: { color: 0xffd700, metalness: 0.5, roughness: 0.4 },
       tree: { color: 0x1a472a, metalness: 0.3, roughness: 0.6 },
-      santa: { color: 0xc41e3a, metalness: 0.2, roughness: 0.7 }
+      santa: { color: 0xc41e3a, metalness: 0.2, roughness: 0.7 },
     };
 
     Object.entries(materialConfigs).forEach(([type, config]) => {
-      this.materialCache.set(type as ParticleType, new THREE.MeshStandardMaterial({
-        color: config.color,
-        metalness: config.metalness,
-        roughness: config.roughness
-      }));
+      this.materialCache.set(
+        type as ParticleType,
+        new THREE.MeshStandardMaterial({
+          color: config.color,
+          metalness: config.metalness,
+          roughness: config.roughness,
+        })
+      );
     });
   }
 
@@ -162,11 +163,11 @@ export class ParticleFactory {
   getInstancedData(type: ParticleType): InstancedData {
     const geometry = this.geometryCache.get(type)!;
     const material = this.materialCache.get(type)!;
-    
+
     // 不在这里缩放，让ParticleSystem控制每个实例的缩放
     return {
       geometry: geometry.clone(),
-      material: material.clone()
+      material: material.clone(),
     };
   }
 
@@ -174,11 +175,11 @@ export class ParticleFactory {
   createParticle(type: ParticleType): THREE.Mesh {
     const geometry = this.geometryCache.get(type) || this.geometryCache.get('sphere')!;
     const material = this.materialCache.get(type) || this.materialCache.get('sphere')!;
-    
+
     const mesh = new THREE.Mesh(geometry.clone(), material.clone());
     const scale = this.MIN_SIZE + Math.random() * (this.MAX_SIZE - this.MIN_SIZE);
     mesh.scale.setScalar(scale);
-    
+
     return mesh;
   }
 }

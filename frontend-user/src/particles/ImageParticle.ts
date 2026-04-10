@@ -12,24 +12,24 @@ export class ImageParticle {
   private dominantColor = new THREE.Color(0xffffff);
   private currentEffect: EffectType = 'fadeIn';
   private selfRotationSpeed = new THREE.Vector3(0, 0, 0);
-  
+
   // 位置状态 - 和普通粒子一样
-  private scatteredPosition = new THREE.Vector3();  // 散开时的位置
-  private treePosition = new THREE.Vector3();       // 树形态的位置
-  private currentPosition = new THREE.Vector3();    // 当前实际位置
-  
+  private scatteredPosition = new THREE.Vector3(); // 散开时的位置
+  private treePosition = new THREE.Vector3(); // 树形态的位置
+  private currentPosition = new THREE.Vector3(); // 当前实际位置
+
   // 手势状态 - 从ParticleSystem接收
-  private formationProgress = 0;  // 0=散开, 1=树形态
+  private formationProgress = 0; // 0=散开, 1=树形态
   private globalRotationX = 0;
   private globalRotationY = 0;
   private isScattered = true;
-  
+
   // 抓取动画状态 - 动画期间暂停常规位置更新
   private isGrabbing = false;
-  
+
   // 每张图片独特的动效组合（创建时确定，不再改变）
   private uniqueEffects: EffectType[] = [];
-  
+
   // 相机引用
   private camera: THREE.Camera | null = null;
 
@@ -37,7 +37,7 @@ export class ImageParticle {
   private readonly SIZE = 0.8;
   private readonly GLOW_SCALE = 1.5;
   private currentScale = 1.0;
-  
+
   // 自身旋转
   private rotation = new THREE.Euler(
     Math.random() * Math.PI * 2,
@@ -49,13 +49,9 @@ export class ImageParticle {
     this.scene = scene;
     this.animationManager = animationManager;
     this.camera = camera || null;
-    
-    this.selfRotationSpeed.set(
-      (Math.random() - 0.5) * 1.5,
-      (Math.random() - 0.5) * 1.5,
-      (Math.random() - 0.5) * 1.5
-    );
-    
+
+    this.selfRotationSpeed.set((Math.random() - 0.5) * 1.5, (Math.random() - 0.5) * 1.5, (Math.random() - 0.5) * 1.5);
+
     // 创建时就确定这张图片的独特动效组合
     this.uniqueEffects = this.generateUniqueEffects();
   }
@@ -71,7 +67,7 @@ export class ImageParticle {
     this.scatteredPosition.copy(scattered);
     this.treePosition.copy(tree);
     this.currentPosition.copy(scattered);
-    
+
     if (this.mesh) {
       this.mesh.position.copy(scattered);
     }
@@ -86,7 +82,7 @@ export class ImageParticle {
   setPosition(position: THREE.Vector3): void {
     this.scatteredPosition.copy(position);
     this.currentPosition.copy(position);
-    
+
     if (this.mesh) {
       this.mesh.position.copy(position);
     }
@@ -105,7 +101,7 @@ export class ImageParticle {
   async loadImage(imageData: string): Promise<void> {
     return new Promise((resolve, reject) => {
       const textureLoader = new THREE.TextureLoader();
-      
+
       textureLoader.load(
         imageData,
         (texture) => {
@@ -128,7 +124,7 @@ export class ImageParticle {
   async loadImageWithCombinedEffects(imageData: string): Promise<void> {
     return new Promise((resolve, reject) => {
       const textureLoader = new THREE.TextureLoader();
-      
+
       textureLoader.load(
         imageData,
         (texture) => {
@@ -151,7 +147,7 @@ export class ImageParticle {
   private playCombinedEntranceEffects(): void {
     // 使用这张图片独特的动效组合
     const effectTypes = this.uniqueEffects;
-    
+
     // 基础入场动画
     this.animationManager.animate(
       `image-entrance-${Math.random()}`,
@@ -185,18 +181,18 @@ export class ImageParticle {
    */
   private playSingleEffect(effect: EffectType): void {
     switch (effect) {
-      case 'fadeIn':
-        this.playFadeEffect();
-        break;
-      case 'scale':
-        this.playScaleEffect();
-        break;
-      case 'rotate':
-        this.playRotateEffect();
-        break;
-      case 'colorShift':
-        this.playColorShiftEffect();
-        break;
+    case 'fadeIn':
+      this.playFadeEffect();
+      break;
+    case 'scale':
+      this.playScaleEffect();
+      break;
+    case 'rotate':
+      this.playRotateEffect();
+      break;
+    case 'colorShift':
+      this.playColorShiftEffect();
+      break;
     }
   }
 
@@ -218,7 +214,7 @@ export class ImageParticle {
       opacity: 0,
       side: THREE.DoubleSide,
       metalness: 0.3,
-      roughness: 0.6
+      roughness: 0.6,
     });
 
     this.mesh = new THREE.Mesh(geometry, material);
@@ -246,7 +242,7 @@ export class ImageParticle {
       map: texture,
       transparent: true,
       opacity: 0,
-      color: this.dominantColor
+      color: this.dominantColor,
     });
 
     this.glowSprite = new THREE.Sprite(material);
@@ -288,18 +284,18 @@ export class ImageParticle {
     this.currentEffect = effects[Math.floor(Math.random() * effects.length)];
 
     switch (this.currentEffect) {
-      case 'fadeIn':
-        this.playFadeEffect();
-        break;
-      case 'scale':
-        this.playScaleEffect();
-        break;
-      case 'rotate':
-        this.playRotateEffect();
-        break;
-      case 'colorShift':
-        this.playColorShiftEffect();
-        break;
+    case 'fadeIn':
+      this.playFadeEffect();
+      break;
+    case 'scale':
+      this.playScaleEffect();
+      break;
+    case 'rotate':
+      this.playRotateEffect();
+      break;
+    case 'colorShift':
+      this.playColorShiftEffect();
+      break;
     }
   }
 
@@ -310,16 +306,16 @@ export class ImageParticle {
   triggerCombinedEffects(): void {
     // 如果正在抓取动画中，忽略
     if (this.isGrabbing) return;
-    
+
     this.isGrabbing = true;
-    
+
     // 使用这张图片专属的动效组合
     const effectTypes = this.uniqueEffects;
-    
+
     // 保存原始位置
     const originalPos = this.mesh.position.clone();
     const targetPos = new THREE.Vector3(0, 0, 6); // 飞向相机前方更近的位置
-    
+
     // 第一阶段：图片飞向中心（被抓取）
     this.playGrabAnimation(originalPos, targetPos, () => {
       // 第二阶段：在中心展示这张图片独特的动效
@@ -329,56 +325,58 @@ export class ImageParticle {
       });
     });
   }
-  
+
   /**
    * 生成这张图片独特的动效组合（创建时调用一次）
    */
   private generateUniqueEffects(): EffectType[] {
     const allEffects: EffectType[] = ['fadeIn', 'scale', 'rotate', 'colorShift'];
     const combinationSize = Math.floor(Math.random() * 2) + 2; // 2-3种效果
-    
+
     // Fisher-Yates 洗牌
     const shuffled = [...allEffects];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
-    
+
     return shuffled.slice(0, combinationSize);
   }
-  
+
   /**
    * 获取这张图片的独特动效组合（用于调试/显示）
    */
   getUniqueEffects(): EffectType[] {
     return [...this.uniqueEffects];
   }
-  
+
   /**
    * 抓取动画 - 图片飞向屏幕中心
    */
   private playGrabAnimation(from: THREE.Vector3, to: THREE.Vector3, onComplete: () => void): void {
     if (!this.mesh || !this.glowSprite) return;
-    
+
     const startPos = from.clone();
-    
+
     // 飞向中心 + 放大 + 光晕增强
     this.animationManager.animate(
       `grab-move-${Math.random()}`,
-      0, 1, 0.4,
+      0,
+      1,
+      0.4,
       (t) => {
         // 位置插值（带弧线）
         const pos = new THREE.Vector3().lerpVectors(startPos, to, t);
         pos.y += Math.sin(t * Math.PI) * 1.5; // 弧线轨迹
-        
+
         this.mesh.position.copy(pos);
         this.glowSprite.position.copy(pos);
-        
+
         // 逐渐放大
         const scale = 1 + t * 1.5;
         this.mesh.scale.setScalar(this.SIZE * scale * this.currentScale);
         this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE * scale * 1.5);
-        
+
         // 光晕增强
         (this.glowSprite.material as THREE.SpriteMaterial).opacity = 0.8 + t * 0.5;
       },
@@ -386,14 +384,14 @@ export class ImageParticle {
       onComplete
     );
   }
-  
+
   /**
    * 展示动效 - 在屏幕中心播放各种效果
    */
   private playShowcaseEffects(effects: EffectType[], onComplete: () => void): void {
     let completedCount = 0;
     const totalEffects = effects.length;
-    
+
     const checkComplete = () => {
       completedCount++;
       if (completedCount >= totalEffects) {
@@ -401,77 +399,93 @@ export class ImageParticle {
         setTimeout(onComplete, 300);
       }
     };
-    
+
     // 同时播放所有选中的效果
     effects.forEach((effect, index) => {
       setTimeout(() => {
         this.playShowcaseEffect(effect, checkComplete);
       }, index * 200);
     });
-    
+
     // 如果没有效果，直接完成
     if (totalEffects === 0) {
       setTimeout(onComplete, 500);
     }
   }
-  
+
   /**
    * 单个展示效果
    */
   private playShowcaseEffect(effect: EffectType, onComplete: () => void): void {
     switch (effect) {
-      case 'fadeIn':
-        this.playShowcaseFade(onComplete);
-        break;
-      case 'scale':
-        this.playShowcaseScale(onComplete);
-        break;
-      case 'rotate':
-        this.playShowcaseRotate(onComplete);
-        break;
-      case 'colorShift':
-        this.playShowcaseColorShift(onComplete);
-        break;
-      default:
-        onComplete();
+    case 'fadeIn':
+      this.playShowcaseFade(onComplete);
+      break;
+    case 'scale':
+      this.playShowcaseScale(onComplete);
+      break;
+    case 'rotate':
+      this.playShowcaseRotate(onComplete);
+      break;
+    case 'colorShift':
+      this.playShowcaseColorShift(onComplete);
+      break;
+    default:
+      onComplete();
     }
   }
-  
+
   /**
    * 展示淡入淡出
    */
   private playShowcaseFade(onComplete: () => void): void {
-    if (!this.mesh) { onComplete(); return; }
+    if (!this.mesh) {
+      onComplete();
+      return;
+    }
     const material = this.mesh.material as THREE.MeshStandardMaterial;
-    
+
     this.animationManager.animate(
       `showcase-fade-${Math.random()}`,
-      1, 0.2, 0.2,
-      (value) => { material.opacity = value; },
+      1,
+      0.2,
+      0.2,
+      (value) => {
+        material.opacity = value;
+      },
       AnimationManager.easeOut,
       () => {
         this.animationManager.animate(
           `showcase-fade-in-${Math.random()}`,
-          0.2, 1, 0.3,
-          (value) => { material.opacity = value; },
+          0.2,
+          1,
+          0.3,
+          (value) => {
+            material.opacity = value;
+          },
           AnimationManager.easeOutBack,
           onComplete
         );
       }
     );
   }
-  
+
   /**
    * 展示缩放弹跳
    */
   private playShowcaseScale(onComplete: () => void): void {
-    if (!this.mesh || !this.glowSprite) { onComplete(); return; }
-    
+    if (!this.mesh || !this.glowSprite) {
+      onComplete();
+      return;
+    }
+
     const baseScale = 2.5; // 在中心时的基础大小
-    
+
     this.animationManager.animate(
       `showcase-scale-${Math.random()}`,
-      baseScale, baseScale * 1.8, 0.2,
+      baseScale,
+      baseScale * 1.8,
+      0.2,
       (value) => {
         this.mesh.scale.setScalar(this.SIZE * value * this.currentScale);
         this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE * value);
@@ -480,7 +494,9 @@ export class ImageParticle {
       () => {
         this.animationManager.animate(
           `showcase-scale-back-${Math.random()}`,
-          baseScale * 1.8, baseScale, 0.4,
+          baseScale * 1.8,
+          baseScale,
+          0.4,
           (value) => {
             this.mesh.scale.setScalar(this.SIZE * value * this.currentScale);
             this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE * value);
@@ -491,17 +507,22 @@ export class ImageParticle {
       }
     );
   }
-  
+
   /**
    * 展示3D旋转
    */
   private playShowcaseRotate(onComplete: () => void): void {
-    if (!this.mesh) { onComplete(); return; }
-    
+    if (!this.mesh) {
+      onComplete();
+      return;
+    }
+
     // 水平翻转
     this.animationManager.animate(
       `showcase-rotate-${Math.random()}`,
-      0, Math.PI * 2, 0.6,
+      0,
+      Math.PI * 2,
+      0.6,
       (value) => {
         this.mesh.rotation.y = value;
       },
@@ -509,19 +530,24 @@ export class ImageParticle {
       onComplete
     );
   }
-  
+
   /**
    * 展示颜色渐变
    */
   private playShowcaseColorShift(onComplete: () => void): void {
-    if (!this.glowSprite) { onComplete(); return; }
+    if (!this.glowSprite) {
+      onComplete();
+      return;
+    }
     const glowMaterial = this.glowSprite.material as THREE.SpriteMaterial;
     const originalColor = this.dominantColor.clone();
-    
+
     // 彩虹色快速循环
     this.animationManager.animate(
       `showcase-color-${Math.random()}`,
-      0, 1, 0.8,
+      0,
+      1,
+      0.8,
       (value) => {
         glowMaterial.color.setHSL(value, 1, 0.6);
         glowMaterial.opacity = 1 + Math.sin(value * Math.PI * 4) * 0.3;
@@ -534,7 +560,7 @@ export class ImageParticle {
       }
     );
   }
-  
+
   /**
    * 释放动画 - 图片飞回原位
    */
@@ -543,25 +569,27 @@ export class ImageParticle {
       this.isGrabbing = false;
       return;
     }
-    
+
     const startPos = from.clone();
-    
+
     this.animationManager.animate(
       `release-move-${Math.random()}`,
-      0, 1, 0.5,
+      0,
+      1,
+      0.5,
       (t) => {
         // 位置插值（带弧线）
         const pos = new THREE.Vector3().lerpVectors(startPos, to, t);
         pos.y += Math.sin(t * Math.PI) * 1.0; // 弧线轨迹
-        
+
         this.mesh.position.copy(pos);
         this.glowSprite.position.copy(pos);
-        
+
         // 逐渐缩小回正常
         const scale = 2.5 - t * 1.5;
         this.mesh.scale.setScalar(this.SIZE * scale * this.currentScale);
         this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE * scale);
-        
+
         // 光晕恢复
         (this.glowSprite.material as THREE.SpriteMaterial).opacity = 1.3 - t * 0.5;
       },
@@ -571,13 +599,13 @@ export class ImageParticle {
         this.mesh.scale.setScalar(this.SIZE * this.currentScale);
         this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE);
         (this.glowSprite.material as THREE.SpriteMaterial).opacity = 0.8;
-        
+
         // 动画完成，恢复常规更新
         this.isGrabbing = false;
       }
     );
   }
-  
+
   /**
    * 闪烁效果 - 捏合时的视觉反馈
    */
@@ -585,11 +613,13 @@ export class ImageParticle {
     if (!this.glowSprite) return;
     const glowMaterial = this.glowSprite.material as THREE.SpriteMaterial;
     const originalOpacity = glowMaterial.opacity;
-    
+
     // 快速闪烁两次
     this.animationManager.animate(
       `flash-${Math.random()}`,
-      originalOpacity, 1.5, 0.1,
+      originalOpacity,
+      1.5,
+      0.1,
       (value) => {
         glowMaterial.opacity = value;
         this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE * (1 + (value - originalOpacity) * 0.5));
@@ -598,7 +628,9 @@ export class ImageParticle {
       () => {
         this.animationManager.animate(
           `flash-back-${Math.random()}`,
-          1.5, originalOpacity, 0.15,
+          1.5,
+          originalOpacity,
+          0.15,
           (value) => {
             glowMaterial.opacity = value;
             this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE);
@@ -608,27 +640,27 @@ export class ImageParticle {
       }
     );
   }
-  
+
   /**
    * 增强版动效
    */
   private playEnhancedEffect(effect: EffectType): void {
     switch (effect) {
-      case 'fadeIn':
-        this.playEnhancedFadeEffect();
-        break;
-      case 'scale':
-        this.playEnhancedScaleEffect();
-        break;
-      case 'rotate':
-        this.playEnhancedRotateEffect();
-        break;
-      case 'colorShift':
-        this.playEnhancedColorShiftEffect();
-        break;
+    case 'fadeIn':
+      this.playEnhancedFadeEffect();
+      break;
+    case 'scale':
+      this.playEnhancedScaleEffect();
+      break;
+    case 'rotate':
+      this.playEnhancedRotateEffect();
+      break;
+    case 'colorShift':
+      this.playEnhancedColorShiftEffect();
+      break;
     }
   }
-  
+
   /**
    * 增强淡入淡出 - 更大幅度的透明度变化
    */
@@ -636,11 +668,13 @@ export class ImageParticle {
     if (!this.mesh || !this.glowSprite) return;
     const meshMaterial = this.mesh.material as THREE.MeshStandardMaterial;
     const glowMaterial = this.glowSprite.material as THREE.SpriteMaterial;
-    
+
     // 淡出到几乎透明
     this.animationManager.animate(
       `fade-out-${Math.random()}`,
-      1, 0.1, 0.25,
+      1,
+      0.1,
+      0.25,
       (value) => {
         meshMaterial.opacity = value;
         glowMaterial.opacity = value * 0.8;
@@ -650,7 +684,9 @@ export class ImageParticle {
         // 强力淡入
         this.animationManager.animate(
           `fade-in-${Math.random()}`,
-          0.1, 1, 0.4,
+          0.1,
+          1,
+          0.4,
           (value) => {
             meshMaterial.opacity = value;
             glowMaterial.opacity = Math.min(0.8, value * 0.8);
@@ -660,17 +696,19 @@ export class ImageParticle {
       }
     );
   }
-  
+
   /**
    * 增强缩放 - 更大的缩放幅度和弹性效果
    */
   private playEnhancedScaleEffect(): void {
     if (!this.mesh || !this.glowSprite) return;
-    
+
     // 先缩小再放大
     this.animationManager.animate(
       `scale-shrink-${Math.random()}`,
-      1, 0.3, 0.15,
+      1,
+      0.3,
+      0.15,
       (value) => {
         this.mesh.scale.setScalar(this.SIZE * value * this.currentScale);
         this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE * value);
@@ -680,7 +718,9 @@ export class ImageParticle {
         // 弹性放大到2倍
         this.animationManager.animate(
           `scale-expand-${Math.random()}`,
-          0.3, 2.5, 0.3,
+          0.3,
+          2.5,
+          0.3,
           (value) => {
             this.mesh.scale.setScalar(this.SIZE * value * this.currentScale);
             this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE * value);
@@ -690,7 +730,9 @@ export class ImageParticle {
             // 回到正常大小
             this.animationManager.animate(
               `scale-normal-${Math.random()}`,
-              2.5, 1, 0.4,
+              2.5,
+              1,
+              0.4,
               (value) => {
                 this.mesh.scale.setScalar(this.SIZE * value * this.currentScale);
                 this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE * value);
@@ -702,37 +744,41 @@ export class ImageParticle {
       }
     );
   }
-  
+
   /**
    * 增强旋转 - 3D翻转效果
    */
   private playEnhancedRotateEffect(): void {
     if (!this.mesh) return;
-    
+
     const startRotX = this.mesh.rotation.x;
     const startRotY = this.mesh.rotation.y;
-    
+
     // X轴翻转
     this.animationManager.animate(
       `rotate-x-${Math.random()}`,
-      0, Math.PI * 2, 0.6,
+      0,
+      Math.PI * 2,
+      0.6,
       (value) => {
         this.mesh.rotation.x = startRotX + value;
       },
       AnimationManager.easeInOut
     );
-    
+
     // Y轴同时旋转
     this.animationManager.animate(
       `rotate-y-${Math.random()}`,
-      0, Math.PI * 4, 0.8,
+      0,
+      Math.PI * 4,
+      0.8,
       (value) => {
         this.mesh.rotation.y = startRotY + value;
       },
       AnimationManager.easeOut
     );
   }
-  
+
   /**
    * 增强颜色渐变 - 彩虹色循环
    */
@@ -740,15 +786,17 @@ export class ImageParticle {
     if (!this.glowSprite || !this.mesh) return;
     const glowMaterial = this.glowSprite.material as THREE.SpriteMaterial;
     const originalColor = this.dominantColor.clone();
-    
+
     // 彩虹色循环
     this.animationManager.animate(
       `color-rainbow-${Math.random()}`,
-      0, 1, 1.2,
+      0,
+      1,
+      1.2,
       (value) => {
         const hue = value; // 0-1 完整色相循环
         glowMaterial.color.setHSL(hue, 1, 0.6);
-        
+
         // 同时增加发光强度
         glowMaterial.opacity = 0.6 + Math.sin(value * Math.PI * 4) * 0.3;
         this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE * (1 + Math.sin(value * Math.PI * 2) * 0.3));
@@ -758,13 +806,15 @@ export class ImageParticle {
         // 恢复原色
         this.animationManager.animate(
           `color-restore-${Math.random()}`,
-          0, 1, 0.3,
+          0,
+          1,
+          0.3,
           (value) => {
             const currentHSL = { h: 0, s: 0, l: 0 };
             const targetHSL = { h: 0, s: 0, l: 0 };
             glowMaterial.color.getHSL(currentHSL);
             originalColor.getHSL(targetHSL);
-            
+
             glowMaterial.color.setHSL(
               currentHSL.h + (targetHSL.h - currentHSL.h) * value,
               currentHSL.s + (targetHSL.s - currentHSL.s) * value,
@@ -781,17 +831,25 @@ export class ImageParticle {
   private playFadeEffect(): void {
     if (!this.mesh) return;
     const material = this.mesh.material as THREE.MeshStandardMaterial;
-    
+
     this.animationManager.animate(
       `fade-out-${Math.random()}`,
-      1, 0.3, 0.2,
-      (value) => { material.opacity = value; },
+      1,
+      0.3,
+      0.2,
+      (value) => {
+        material.opacity = value;
+      },
       AnimationManager.easeOut,
       () => {
         this.animationManager.animate(
           `fade-in-${Math.random()}`,
-          0.3, 1, 0.3,
-          (value) => { material.opacity = value; },
+          0.3,
+          1,
+          0.3,
+          (value) => {
+            material.opacity = value;
+          },
           AnimationManager.easeOut
         );
       }
@@ -800,10 +858,12 @@ export class ImageParticle {
 
   private playScaleEffect(): void {
     if (!this.mesh || !this.glowSprite) return;
-    
+
     this.animationManager.animate(
       `scale-${Math.random()}`,
-      1, 1.5, 0.2,
+      1,
+      1.5,
+      0.2,
       (value) => {
         this.mesh.scale.setScalar(this.SIZE * value);
         this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE * value);
@@ -812,7 +872,9 @@ export class ImageParticle {
       () => {
         this.animationManager.animate(
           `scale-back-${Math.random()}`,
-          1.5, 1, 0.3,
+          1.5,
+          1,
+          0.3,
           (value) => {
             this.mesh.scale.setScalar(this.SIZE * value);
             this.glowSprite.scale.setScalar(this.SIZE * this.GLOW_SCALE * value);
@@ -825,11 +887,15 @@ export class ImageParticle {
 
   private playRotateEffect(): void {
     if (!this.mesh) return;
-    
+
     this.animationManager.animate(
       `rotate-${Math.random()}`,
-      0, Math.PI * 2, 0.5,
-      (value) => { this.mesh.rotation.y = value; },
+      0,
+      Math.PI * 2,
+      0.5,
+      (value) => {
+        this.mesh.rotation.y = value;
+      },
       AnimationManager.easeOut
     );
   }
@@ -838,10 +904,12 @@ export class ImageParticle {
     if (!this.glowSprite) return;
     const glowMaterial = this.glowSprite.material as THREE.SpriteMaterial;
     const originalColor = this.dominantColor.clone();
-    
+
     this.animationManager.animate(
       `color-${Math.random()}`,
-      0, 1, 0.5,
+      0,
+      1,
+      0.5,
       (value) => {
         const hsl = { h: 0, s: 0, l: 0 };
         originalColor.getHSL(hsl);
@@ -849,19 +917,16 @@ export class ImageParticle {
         glowMaterial.color.setHSL(hsl.h, hsl.s, hsl.l);
       },
       AnimationManager.easeInOut,
-      () => { glowMaterial.color.copy(originalColor); }
+      () => {
+        glowMaterial.color.copy(originalColor);
+      }
     );
   }
 
   /**
    * 设置手势状态 - 和普通粒子完全一致的参数
    */
-  setGestureState(
-    formationProgress: number,
-    isScattered: boolean,
-    rotationX: number,
-    rotationY: number
-  ): void {
+  setGestureState(formationProgress: number, isScattered: boolean, rotationX: number, rotationY: number): void {
     this.formationProgress = formationProgress;
     this.isScattered = isScattered;
     this.globalRotationX = rotationX;
@@ -882,28 +947,18 @@ export class ImageParticle {
    */
   update(delta: number): void {
     if (!this.mesh || !this.glowSprite) return;
-    
+
     // 抓取动画期间，跳过常规位置更新
     if (this.isGrabbing) return;
 
     // 1. 在散开位置和树形态位置之间插值（和普通粒子一样）
-    this.currentPosition.lerpVectors(
-      this.scatteredPosition,
-      this.treePosition,
-      this.formationProgress
-    );
+    this.currentPosition.lerpVectors(this.scatteredPosition, this.treePosition, this.formationProgress);
 
     // 2. 散开状态下应用全局旋转（和普通粒子一样）
     if (this.formationProgress < 1) {
       const rotFactor = (1 - this.formationProgress) * 0.5;
-      this.currentPosition.applyAxisAngle(
-        new THREE.Vector3(1, 0, 0),
-        this.globalRotationX * rotFactor
-      );
-      this.currentPosition.applyAxisAngle(
-        new THREE.Vector3(0, 1, 0),
-        this.globalRotationY * rotFactor
-      );
+      this.currentPosition.applyAxisAngle(new THREE.Vector3(1, 0, 0), this.globalRotationX * rotFactor);
+      this.currentPosition.applyAxisAngle(new THREE.Vector3(0, 1, 0), this.globalRotationY * rotFactor);
     }
 
     // 3. 添加轻微浮动效果
